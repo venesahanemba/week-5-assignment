@@ -1,0 +1,47 @@
+import requests
+import os
+from urllib.parse import urlparse
+
+def main():
+    print("Welcome to the Ubuntu Image Fetcher")
+    print("A tool for mindfully collecting images from the web\n")
+
+    # Prompt user for an image URL
+    image_url = input("Please enter the image URL: ").strip()
+
+    # Create folder if it doesn't exist
+    folder_name = "Fetched_Images"
+    os.makedirs(folder_name, exist_ok=True)
+
+    try:
+        # Attempt to download the image
+        response = requests.get(image_url, timeout=10)
+        response.raise_for_status()  # Raises HTTPError for bad responses
+
+        # Extract or generate a filename
+        parsed_url = urlparse(image_url)
+        filename = os.path.basename(parsed_url.path) or "downloaded_image.jpg"
+
+        # Save image in binary mode
+        filepath = os.path.join(folder_name, filename)
+        with open(filepath, "wb") as file:
+            file.write(response.content)
+
+        # Display success messages
+        print(f"Successfully fetched: {filename}")
+        print(f"Image saved to {filepath}\n")
+        print("Connection strengthened. Community enriched.")
+
+    except requests.exceptions.MissingSchema:
+        print("Invalid URL. Please ensure it starts with http:// or https://")
+    except requests.exceptions.ConnectionError:
+        print("Connection failed. Please check your internet connection or the URL.")
+    except requests.exceptions.Timeout:
+        print("Request timed out. Please try again later.")
+    except requests.exceptions.HTTPError as err:
+        print(f"HTTP error: {err}")
+    except Exception as e:
+        print(f"Unexpected error: {e}")
+
+if __name__ == "__main__":
+    main()
